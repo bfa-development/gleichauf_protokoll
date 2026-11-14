@@ -1,0 +1,98 @@
+# Regeln der Fahrtanfrage. Stand im Prototyp: umgesetzt.
+
+faelle:
+  - id: FA-01
+    titel: Anfrage an einer Hilfestation wird angenommen
+    gegeben: Reisekette mit Einstieg an einer Hilfestation, Abfahrt in der Zukunft
+    wenn: [tripRequests.create]
+    dann: Anfrage im Zustand eingereicht; je Einstieg, Ausstieg oder Umstieg an der Hilfestation ein Hilfepunkt (helpBoard, helpAlight, helpTransfer)
+
+  - id: FA-02
+    titel: Anfrage ohne Bezug zu einer Hilfestation wird abgelehnt
+    gegeben: Reisekette, die an keiner Hilfestation beginnt, endet oder umsteigt
+    wenn: [tripRequests.create]
+    dann: Fehler ungültige Eingabe; es entsteht keine Anfrage
+
+  - id: FA-03
+    titel: Der Server rechnet den Bezug zur Hilfestation selbst
+    gegeben: Reisekette ohne Bezug zu einer Hilfestation, vom Client mit tripRequestOffered = true geschickt
+    wenn: [tripRequests.create]
+    dann: Fehler ungültige Eingabe
+
+  - id: FA-04
+    titel: Abgefahrene Verbindung wird nicht mehr angenommen
+    gegeben: Reisekette, deren Abfahrt mehr als fünf Minuten zurückliegt
+    wenn: [tripRequests.create]
+    dann: Fehler ungültige Eingabe
+
+  - id: FA-05
+    titel: Wiederholter Aufruf erzeugt keine zweite Anfrage
+    gegeben: Anfrage mit clientRequestId X ist angelegt
+    wenn: [tripRequests.create mit clientRequestId X]
+    dann: die erste Anfrage kommt zurück; es gibt weiter genau eine Anfrage
+
+  - id: FA-06
+    titel: Tagesgrenze je Fahrgast
+    gegeben: fünf Anfragen derselben Kennung in den letzten 24 Stunden
+    wenn: [tripRequests.create]
+    dann: Fehler Tagesgrenze erreicht
+
+  - id: FA-07
+    titel: Reisekette muss zur Anfrage passen
+    gegeben: Reisekette, deren erster Abschnitt nicht an fromDhid beginnt
+    wenn: [tripRequests.create]
+    dann: Fehler ungültige Eingabe
+
+  - id: FA-08
+    titel: Hinweise fremder Stationen sind keine Aufgabe der Hilfestation
+    gegeben: Reisekette mit einer Warnung an einer anderen Station
+    wenn: [tripRequests.create]
+    dann: die Warnung bleibt im Schnappschuss der Reisekette, es entsteht dafür kein Hindernis
+
+  - id: FA-09
+    titel: Freigabe nur ohne offenes Hindernis
+    gegeben: Anfrage in inPruefung mit einem Hindernis im Status offen
+    wenn: [betrieb.release]
+    dann: Fehler; Zustand bleibt inPruefung
+
+  - id: FA-10
+    titel: Freigabe trotz nicht lösbarem Hindernis braucht eine Begründung
+    gegeben: Anfrage in inPruefung, ein Hindernis nichtLoesbar, keines offen
+    wenn: [betrieb.release ohne note]
+    dann: Fehler; mit note wird die Anfrage freigegeben
+
+  - id: FA-11
+    titel: Ablehnung braucht eine Begründung
+    gegeben: Anfrage in eingereicht
+    wenn: [betrieb.reject mit leerer note]
+    dann: Fehler; Zustand bleibt eingereicht
+
+  - id: FA-12
+    titel: Zwei Bearbeiter überschreiben einander nicht
+    gegeben: Bearbeiter A und B haben dasselbe Hindernis geladen
+    wenn: [A speichert, B speichert mit dem alten Stand]
+    dann: der Aufruf von B scheitert; die Änderung von A bleibt
+
+  - id: FA-13
+    titel: Abgefahrene Fahrt lässt sich nicht mehr bestätigen
+    gegeben: Anfrage in freigegeben, Abfahrt liegt mehr als fünf Minuten zurück
+    wenn: [tripRequests.confirm]
+    dann: Fehler; Zustand bleibt freigegeben
+
+  - id: FA-14
+    titel: Nur die eigene Anfrage
+    gegeben: Anfrage der Kennung A
+    wenn: [tripRequests.confirm oder tripRequests.cancel mit Kennung B]
+    dann: Fehler nicht gefunden, als gäbe es die Anfrage nicht; Zustand unverändert
+
+  - id: FA-15
+    titel: Interner Vermerk bleibt intern
+    gegeben: Hindernis mit internem Vermerk des Betriebs
+    wenn: [tripRequests.mine]
+    dann: der Fahrgast sieht Status und betriebsNote, nicht den internen Vermerk
+
+  - id: FA-16
+    titel: Löschung nach der Fahrt
+    gegeben: Anfrage im Endzustand, letzte Statusänderung vor mehr als 30 Tagen; oder Anfrage in einem anderen Zustand, Abfahrt vor mehr als 30 Tagen
+    wenn: [Löschlauf]
+    dann: Anfrage, Bedarf, Reisekette, Hindernisse und Vermerke sind gelöscht

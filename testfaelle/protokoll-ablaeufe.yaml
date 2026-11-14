@@ -1,0 +1,131 @@
+# Abläufe des Zusageprotokolls v0.1 über mehrere Abschnitte.
+# Stand im Prototyp: spezifiziert, nicht umgesetzt (siehe docs/umsetzungsstand.md).
+# Betriebe: A und B. Abschnitte: 1 (Betrieb A), 2 (Betrieb B). T = Abfahrt.
+
+faelle:
+  - id: ZP-01
+    titel: Zusage über zwei Betreiber
+    gegeben: Reisekette Fassung 1 mit Abschnitt 1 (A) und Abschnitt 2 (B)
+    wenn:
+      - Vermittler sendet anfrage an A und B
+      - A sendet zusage
+      - B sendet vormerkung, danach zusage
+    dann: Abschnitte 1 und 2 zugesagt; Kette zugesagt; der Fahrgast sieht die Reise als zugesagt
+
+  - id: ZP-02
+    titel: Reise gilt erst mit der ganzen Kette
+    gegeben: wie ZP-01
+    wenn:
+      - A sendet zusage
+      - B hat noch nicht geantwortet
+    dann: Kette offen; der Fahrgast sieht keine Zusage
+
+  - id: ZP-03
+    titel: Ausbleibende Antwort führt zur Umplanung
+    gegeben: wie ZP-01, A hat zugesagt
+    wenn:
+      - antwortfrist von B läuft ab
+    dann: Abschnitt 2 verfallen; Kette in_umplanung; Vermittler rechnet ab Abschnitt 2 neu, Fassung 2
+
+  - id: ZP-04
+    titel: Unveränderter Abschnitt behält seine Zusage
+    gegeben: Folge von ZP-03, die Ersatzkette nutzt Abschnitt 1 unverändert und einen neuen Abschnitt 2 bei Betrieb C
+    wenn:
+      - Vermittler sendet anfrage an C mit Fassung 2
+      - C sendet zusage
+    dann: Abschnitt 1 bleibt zugesagt ohne neue Anfrage; Kette zugesagt in Fassung 2
+
+  - id: ZP-05
+    titel: Überholte Zusage wird ausdrücklich storniert
+    gegeben: Kette zugesagt in Fassung 1; die Umplanung ersetzt Abschnitt 1
+    wenn:
+      - Vermittler sendet storno an A mit Grund umplanung
+      - A sendet storno_quittung
+    dann: Abschnitt 1 der Fassung 1 storniert; bei A wartet niemand auf den Fahrgast
+
+  - id: ZP-06
+    titel: Storno ohne Quittung wird wiederholt
+    gegeben: wie ZP-05
+    wenn:
+      - Vermittler sendet storno an A
+      - A antwortet nicht
+    dann: Vermittler wiederholt das storno; der Abschnitt gilt erst mit storno_quittung als storniert
+
+  - id: ZP-07
+    titel: Späte Antwort auf eine alte Fassung wird verworfen
+    gegeben: Kette in Fassung 2, Abschnitt 2 der Fassung 1 ist verfallen
+    wenn:
+      - B sendet zusage mit Fassung 1
+    dann: die Zusage wird verworfen; B erhält den aktuellen Stand (verfallen); die Kette ändert sich nicht
+
+  - id: ZP-08
+    titel: Dieselbe Nachricht zweimal
+    gegeben: A hat zusage für Abschnitt 1 gesendet
+    wenn:
+      - A sendet dieselbe zusage erneut
+    dann: ein Zustandswechsel, zwei gleiche Antworten
+
+  - id: ZP-09
+    titel: Kein Platz
+    gegeben: Fahrt von Betrieb A mit einem Rollstuhlplatz; für diese Fahrt ist bereits ein Platz zugesagt
+    wenn:
+      - eine zweite Reise braucht auf derselben Fahrt einen Rollstuhlplatz
+    dann: der Vermittler stellt keine Anfrage für diese Fahrt und rechnet eine andere Kette
+
+  - id: ZP-10
+    titel: Betrieb lehnt wegen belegtem Platz ab
+    gegeben: Kontingent des Vermittlers zeigt einen freien Platz
+    wenn:
+      - Vermittler sendet anfrage an A
+      - A sendet ablehnung mit Grund kein_platz
+    dann: Abschnitt abgelehnt; Kette in_umplanung
+
+  - id: ZP-11
+    titel: Haltefrist läuft ab
+    gegeben: B hat vormerkung mit gehalten_bis gesendet
+    wenn:
+      - gehalten_bis ist erreicht, ohne dass B zusage sendet
+    dann: Abschnitt verfallen; der Platz ist im Kontingent wieder frei; Kette in_umplanung
+
+  - id: ZP-12
+    titel: Widerruf nach der Abfahrt
+    gegeben: Kette zugesagt; der Fahrgast ist auf Abschnitt 1 unterwegs
+    wenn:
+      - B sendet widerruf für Abschnitt 2
+    dann: Kette in_umplanung; neu gerechnet wird ab dem aktuellen Standort des Fahrgasts, nicht ab dem Start
+
+  - id: ZP-13
+    titel: Keine Ersatzkette
+    gegeben: Abschnitt 2 abgelehnt; es gibt keine andere Verbindung
+    wenn:
+      - Vermittler rechnet neu
+    dann: Kette gescheitert; alle offenen und zugesagten Abschnitte werden storniert; der Fahrgast erfährt ausdrücklich, dass keine Kette zustande kommt; der Fall ist ein Messpunkt mit Ort, Zeit und Grund
+
+  - id: ZP-14
+    titel: Fahrgast storniert
+    gegeben: Kette zugesagt
+    wenn:
+      - Fahrgast storniert die Reise
+    dann: Vermittler sendet storno mit Grund fahrgast an A und B; Kette storniert
+
+  - id: ZP-15
+    titel: Betrieb ohne eigenes System
+    gegeben: Betrieb B ist über den Kanal leitstelle angeschlossen
+    wenn:
+      - Vermittler legt die anfrage der Leitstelle vor
+      - die Leitstelle ruft B an und trägt zusage ein
+    dann: Abschnitt 2 zugesagt wie über jeden anderen Kanal; für B gilt die antwortfrist des Kanals leitstelle; der Anruf ist gezählt
+
+  - id: ZP-16
+    titel: Nachricht ohne Person
+    gegeben: beliebige anfrage
+    wenn:
+      - die Nachricht wird geprüft
+    dann: sie enthält Halt, Zeitpunkt, Art, Bedarf und Zahl der Plätze; sie enthält keinen Namen, keine Kontaktdaten und keine Diagnose
+
+  - id: ZP-17
+    titel: Kennung verfällt
+    gegeben: Kette abgeschlossen
+    wenn:
+      - ein Betrieb sendet später eine Nachricht mit der Kennung vorgang
+    dann: die Kennung ist unbekannt; die Nachricht wird verworfen

@@ -1,0 +1,69 @@
+# Übergänge der Fahrtanfrage. Stand im Prototyp: umgesetzt.
+# Zustände: eingereicht, inPruefung, freigegeben, bestaetigt, abgelehnt, storniert, abgeschlossen
+# Endzustände: abgelehnt, storniert, abgeschlossen
+
+endzustaende: [abgelehnt, storniert, abgeschlossen]
+
+faelle:
+  # Betrieb bearbeitet ein Hindernis
+  - {von: eingereicht, ausloeser: betrieb.updateObstacle, nach: inPruefung, erlaubt: true}
+  - {von: inPruefung, ausloeser: betrieb.updateObstacle, nach: inPruefung, erlaubt: true}
+  - {von: freigegeben, ausloeser: betrieb.updateObstacle, erlaubt: false}
+  - {von: bestaetigt, ausloeser: betrieb.updateObstacle, erlaubt: false}
+  - {von: abgelehnt, ausloeser: betrieb.updateObstacle, erlaubt: false}
+  - {von: storniert, ausloeser: betrieb.updateObstacle, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: betrieb.updateObstacle, erlaubt: false}
+
+  # Betrieb gibt frei
+  - {von: eingereicht, ausloeser: betrieb.release, nach: freigegeben, erlaubt: true}
+  - {von: inPruefung, ausloeser: betrieb.release, nach: freigegeben, erlaubt: true}
+  - {von: freigegeben, ausloeser: betrieb.release, erlaubt: false}
+  - {von: bestaetigt, ausloeser: betrieb.release, erlaubt: false}
+  - {von: abgelehnt, ausloeser: betrieb.release, erlaubt: false}
+  - {von: storniert, ausloeser: betrieb.release, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: betrieb.release, erlaubt: false}
+
+  # Betrieb lehnt ab
+  - {von: eingereicht, ausloeser: betrieb.reject, nach: abgelehnt, erlaubt: true}
+  - {von: inPruefung, ausloeser: betrieb.reject, nach: abgelehnt, erlaubt: true}
+  - {von: freigegeben, ausloeser: betrieb.reject, erlaubt: false}
+  - {von: bestaetigt, ausloeser: betrieb.reject, erlaubt: false}
+  - {von: abgelehnt, ausloeser: betrieb.reject, erlaubt: false}
+  - {von: storniert, ausloeser: betrieb.reject, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: betrieb.reject, erlaubt: false}
+
+  # Fahrgast bestätigt
+  - {von: freigegeben, ausloeser: tripRequests.confirm, nach: bestaetigt, erlaubt: true}
+  - {von: eingereicht, ausloeser: tripRequests.confirm, erlaubt: false}
+  - {von: inPruefung, ausloeser: tripRequests.confirm, erlaubt: false}
+  - {von: bestaetigt, ausloeser: tripRequests.confirm, erlaubt: false}
+  - {von: abgelehnt, ausloeser: tripRequests.confirm, erlaubt: false}
+  - {von: storniert, ausloeser: tripRequests.confirm, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: tripRequests.confirm, erlaubt: false}
+
+  # Fahrgast storniert
+  - {von: eingereicht, ausloeser: tripRequests.cancel, nach: storniert, erlaubt: true}
+  - {von: inPruefung, ausloeser: tripRequests.cancel, nach: storniert, erlaubt: true}
+  - {von: freigegeben, ausloeser: tripRequests.cancel, nach: storniert, erlaubt: true}
+  - {von: bestaetigt, ausloeser: tripRequests.cancel, nach: storniert, erlaubt: true}
+  - {von: abgelehnt, ausloeser: tripRequests.cancel, erlaubt: false}
+  - {von: storniert, ausloeser: tripRequests.cancel, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: tripRequests.cancel, erlaubt: false}
+
+  # Betrieb schließt ab
+  - {von: bestaetigt, ausloeser: betrieb.complete, nach: abgeschlossen, erlaubt: true}
+  - {von: eingereicht, ausloeser: betrieb.complete, erlaubt: false}
+  - {von: inPruefung, ausloeser: betrieb.complete, erlaubt: false}
+  - {von: freigegeben, ausloeser: betrieb.complete, erlaubt: false}
+  - {von: abgelehnt, ausloeser: betrieb.complete, erlaubt: false}
+  - {von: storniert, ausloeser: betrieb.complete, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: betrieb.complete, erlaubt: false}
+
+  # Vermerk des Betriebs: in jedem Zustand außer den Endzuständen, ändert den Zustand nicht
+  - {von: eingereicht, ausloeser: betrieb.addNote, nach: eingereicht, erlaubt: true}
+  - {von: inPruefung, ausloeser: betrieb.addNote, nach: inPruefung, erlaubt: true}
+  - {von: freigegeben, ausloeser: betrieb.addNote, nach: freigegeben, erlaubt: true}
+  - {von: bestaetigt, ausloeser: betrieb.addNote, nach: bestaetigt, erlaubt: true}
+  - {von: abgelehnt, ausloeser: betrieb.addNote, erlaubt: false}
+  - {von: storniert, ausloeser: betrieb.addNote, erlaubt: false}
+  - {von: abgeschlossen, ausloeser: betrieb.addNote, erlaubt: false}

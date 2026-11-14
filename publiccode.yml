@@ -1,0 +1,44 @@
+publiccodeYmlVersion: "0.4"
+
+name: gleichauf Zusageprotokoll und Schnittstellen
+url: "https://github.com/Martin-Geidobler-Softwareentwicklung/gleichauf_protokoll"
+releaseDate: "2026-11-12"
+softwareVersion: "0.1.0"
+developmentStatus: development
+softwareType: standalone/other
+platforms:
+  - web
+
+description:
+  de:
+    shortDescription: >-
+      Offenes Protokoll und Schnittstellen für zugesagte Hilfe beim Ein-, Aus-
+      und Umsteigen im öffentlichen Nahverkehr.
+    longDescription: >-
+      gleichauf rechnet barrierefreie Verbindungen im öffentlichen Nahverkehr,
+      lässt Fahrgäste Hindernisse melden und Hilfe beim Ein-, Aus- und
+      Umsteigen anfragen. Dieses Repository enthält die offene Dokumentation:
+      das Zusageprotokoll als Spezifikation v0.1 mit Zuständen, Fristen je
+      Kanal, Kontingent, Umplanung, Storno und Quittung, dazu die
+      Schnittstellen und das Datenmodell des Prototyps und maschinenlesbare
+      Testfälle. Verkehrsunternehmen, Aufgabenträger und andere Anbieter können
+      damit anschließen oder das Protokoll selbst umsetzen. Der Quellcode der
+      Anwendung liegt nicht in diesem Repository.
+    features:
+      - Zusageprotokoll für Hilfe über mehrere Verkehrsunternehmen hinweg
+      - Schnittstellen für Fahrgast, Betrieb und Erhebung
+      - Datenmodell für Wege und Barrieren in Stationen
+      - Maschinenlesbare Testfälle
+
+legal:
+  license: CC-BY-4.0
+
+maintenance:
+  type: internal
+  contacts:
+    - name: Martin Geidobler
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - de
